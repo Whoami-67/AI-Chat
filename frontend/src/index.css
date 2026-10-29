@@ -1,9 +1,11 @@
 @import "tailwindcss";
 
-/* 本地字体（路径相对于本文件，Vite 会自动处理并打包） */
+/* 本地字体（路径相对于本文件，Vite 会自动处理并打包）
+   子集包含 GB2312 一级常用字 + ASCII/标点 + 页面文案，约 590KB；
+   生僻字/繁体字会回退到系统字体 */
 @font-face {
   font-family: "GeTeShi";
-  src: url("./assets/fonts/楷体字体.ttf") format("truetype");
+  src: url("./assets/fonts/GeTeShi-subset.woff2") format("woff2");
   font-weight: normal;
   font-style: normal;
   font-display: swap;
@@ -11,7 +13,8 @@
 
 @theme {
   /* 生成 Tailwind 工具类：font-gothic */
-  --font-gothic: "GeTeShi", sans-serif;
+  --font-gothic: "GeTeShi", "KaiTi", "STKaiti", "Microsoft YaHei",
+    "PingFang SC", sans-serif;
   --color-brand: #3b4ba0;
   --color-brand-dark: #2f3d85;
   --color-brand-soft: #eef0f9;

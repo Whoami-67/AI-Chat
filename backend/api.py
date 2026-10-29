@@ -3,11 +3,12 @@ from collections import defaultdict
 from collections.abc import Iterator
 
 from dotenv import load_dotenv
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 
 from agent import chat_with_agent_stream
+from auth import require_api_token
 
 load_dotenv()
 
@@ -28,7 +29,12 @@ def _sse(data: str) -> str:
     return f"data: {data}\n\n"
 
 
-@router.post("/chat")
+@router.get("/health")
+def health() -> dict[str, str]:
+    return {"status": "ok"}
+
+
+@router.post("/chat", dependencies=[Depends(require_api_token)])
 async def generate_response(request: ChatRequest):
     if isinstance(request.message, list):
         # 前端自带完整历史

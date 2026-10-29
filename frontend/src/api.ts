@@ -3,6 +3,8 @@
 import type { BackendMessage } from "./types";
 
 const BASE_URL: string = import.meta.env.VITE_API_URL || "";
+// 访问令牌会打进前端产物，只能作为基础门槛，不能当作真正的密钥
+const API_TOKEN: string = import.meta.env.VITE_API_TOKEN || "";
 
 export interface ChatRequest {
   message: BackendMessage[];
@@ -19,12 +21,15 @@ async function streamRequest(
   path: string,
   options: RequestInit,
   onChunk: ChunkHandler,
-) {
+): Promise<void> {
   // 组装请求头
-  const headers = {
-    "Content-Type": "application/json",
-    ...options.headers,
-  };
+  const headers = new Headers(options.headers);
+  if (!headers.has("Content-Type")) {
+    headers.set("Content-Type", "application/json");
+  }
+  if (API_TOKEN) {
+    headers.set("Authorization", `Bearer ${API_TOKEN}`);
+  }
   const res = await fetch(`${BASE_URL}${path}`, { ...options, headers });
   if (!res.ok) {
     const detail = await res.text().catch(() => "");
