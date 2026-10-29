@@ -2,7 +2,8 @@
 // 生产环境可用 VITE_API_URL 覆盖，例如 http://localhost:8000
 import type { BackendMessage } from "./types";
 
-const BASE_URL: string = import.meta.env.VITE_API_URL || "";
+// 去掉结尾斜杠，避免拼出 https://host//api/chat
+const BASE_URL: string = (import.meta.env.VITE_API_URL || "").replace(/\/+$/, "");
 // 访问令牌会打进前端产物，只能作为基础门槛，不能当作真正的密钥
 const API_TOKEN: string = import.meta.env.VITE_API_TOKEN || "";
 

@@ -1,25 +1,20 @@
 [project]
 name = "backend"
 version = "0.1.0"
-description = "Add your description here"
+description = "FastAPI backend for the AI chat assistant"
 readme = "README.md"
 authors = [
     { name = "Whoami-67", email = "2972273601@qq.com" }
 ]
 requires-python = ">=3.11"
-dependencies = ["fastapi>=0.143.5",
-    "uvicorn[standard]>=0.46.0",
-    "langchain>=1.2.15",
-    "langchain-community>=0.4.1",
-    "langchain-ollama>=1.1.0",
-    "streamlit>=1.66.0",
+# 只保留运行时真正用到的依赖：Vercel 的 Python 函数包有体积限制，
+# Streamlit / pandas / pyarrow 等旧前端依赖会让包体膨胀并拖慢冷启动。
+dependencies = [
+    "fastapi>=0.143.5",
     "langchain-openai>=1.7.2",
     "python-dotenv>=1.2.4",
 ]
 
-[project.scripts]
-backend = "backend:main"
-
-[build-system]
-requires = ["uv_build>=0.13.1,<0.14.0"]
-build-backend = "uv_build"
+# 本地开发用 `uv sync` 时安装，不会进入生产 requirements.txt
+[dependency-groups]
+dev = ["uvicorn[standard]>=0.46.0"]

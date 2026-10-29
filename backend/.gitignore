@@ -9,6 +9,9 @@ wheels/
 # Virtual environments
 .venv
 
+# Vercel CLI
+.vercel
+
 # Secrets
 .env
 .env.*
