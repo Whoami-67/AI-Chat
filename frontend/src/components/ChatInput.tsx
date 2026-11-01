@@ -24,6 +24,8 @@ const ChatInput = ({ onSend, disabled = false }: ChatInputProps) => {
     setInputText("");
   };
   const handleKeyDown = (e: KeyboardEvent<HTMLTextAreaElement>) => {
+    // 中文输入法选词时按 Enter 也会触发 keydown，此时不应发送消息
+    if (e.nativeEvent.isComposing) return;
     if (e.key === "Enter" && !e.shiftKey) {
       e.preventDefault();
       submit();
