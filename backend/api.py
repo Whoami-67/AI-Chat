@@ -34,7 +34,7 @@ def health() -> dict[str, str]:
     return {"status": "ok"}
 
 
-@router.post("/chat", dependencies=[Depends(require_api_token)])
+@router.post("/chat")
 async def generate_response(request: ChatRequest):
     if isinstance(request.message, list):
         # 前端自带完整历史
