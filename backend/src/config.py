@@ -34,8 +34,10 @@ class Settings(BaseSettings):
     DATABASE_URL: str = f"sqlite+aiosqlite:///{(BASE_DIR / 'ai.db').as_posix()}"
     SQL_ECHO: bool = False
 
-    # Redis：长期保存聊天会话；生产可用托管 Redis（Upstash / Redis Cloud）连接串覆盖
-    REDIS_URL: str = "redis://127.0.0.1:6379/0"
+    # Redis 业务会话层（给前端展示/恢复历史用），默认 db1，与 checkpointer 物理隔离
+    REDIS_URL: str = "redis://127.0.0.1:6379/1"
+    # LangGraph checkpointer（保存图运行快照，用于多轮对话断点恢复），默认 db0
+    CHECKPOINT_REDIS_URL: str = "redis://127.0.0.1:6379/0"
     # 会话 7 天不活跃后自动过期
     SESSION_EXPIRE_SECONDS: int = 7 * 24 * 60 * 60
     # 每次发给大模型的历史消息 token 上限（滑动窗口，控制上下文长度与 token 成本）

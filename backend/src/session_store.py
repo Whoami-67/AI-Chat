@@ -117,25 +117,6 @@ async def append_message(
     await redis.expire(info_key, settings.SESSION_EXPIRE_SECONDS)
 
 
-async def get_context_messages(
-    redis: Redis, user_id: int, session_id: str, limit: int | None = None
-) -> list[dict]:
-    """读取会话历史拼成模型上下文；只保留 role/content，丢掉 time 等无用字段。
-    存储侧已按 token 预算裁剪，这里默认读全量"""
-    start = -limit if limit else 0
-    raw = await redis.lrange(_msg_key(user_id, session_id), start, -1)
-    messages: list[dict] = []
-    for item in raw:
-        try:
-            msg = json.loads(item)
-        except json.JSONDecodeError:
-            continue
-        messages.append(
-            {"role": msg.get("role", ""), "content": msg.get("content", "")}
-        )
-    return messages
-
-
 async def get_history(redis: Redis, user_id: int, session_id: str) -> list[dict]:
     """读取会话完整历史（含 time），供前端恢复对话"""
     raw = await redis.lrange(_msg_key(user_id, session_id), 0, -1)

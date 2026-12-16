@@ -26,6 +26,13 @@ async def lifespan(_: FastAPI):
         yield
     finally:
         await close_redis()
+        try:
+            # 延迟导入，避免未启用对话功能时在启动阶段加载模型依赖
+            from .agent import close_checkpointer
+
+            await close_checkpointer()
+        except Exception:
+            LOGGER.exception("关闭 checkpointer 失败")
         LOGGER.info("应用已关闭，Redis 连接已释放")
 
 

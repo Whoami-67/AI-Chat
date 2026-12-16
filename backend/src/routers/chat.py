@@ -13,7 +13,6 @@ from ..session_store import (
     append_message,
     delete_store_session,
     ensure_session,
-    get_context_messages,
     get_history,
     list_store_sessions,
 )
@@ -56,6 +55,14 @@ async def remove_session(
 ):
     session_id = session_id.strip()[: settings.MAX_SESSION_ID_LEN]
     await delete_store_session(redis, current_user.id, session_id)
+    try:
+        from ..agent import delete_thread, thread_id_for
+
+        await delete_thread(thread_id_for(current_user.id, session_id))
+    except Exception:
+        LOGGER.exception(
+            "删除图快照失败 user_id=%s session_id=%s", current_user.id, session_id
+        )
     LOGGER.info("删除会话 user_id=%s session_id=%s", current_user.id, session_id)
     return {"ok": True}
 
@@ -75,17 +82,16 @@ async def generate_response(
     LOGGER.info("收到对话请求 user_id=%s session_id=%s", user_id, session_id)
 
     await ensure_session(redis, user_id, session_id)
-    # 从 Redis 取最近历史做上下文，再接上本轮新提问
-    history = await get_context_messages(redis, user_id, session_id)
-    history.append({"role": "user", "content": user_text})
 
     async def event_stream() -> AsyncIterator[str]:
         answer: list[str] = []
         try:
             # 延迟导入：模型相关环境变量缺失时不影响登录注册等其它接口启动
-            from ..agent import stream_chat
+            from ..agent import stream_chat, thread_id_for
 
-            async for chunk in stream_chat(history):
+            # 历史消息由 LangGraph checkpointer(db0) 按 thread_id 恢复，只需传本轮新消息
+            thread_id = thread_id_for(user_id, session_id)
+            async for chunk in stream_chat(user_text, thread_id):
                 if not chunk:
                     continue
                 answer.append(chunk)
