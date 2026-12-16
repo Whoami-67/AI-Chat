@@ -12,7 +12,9 @@ wheels/
 # Vercel CLI
 .vercel
 
+*.db
 # Secrets
 .env
 .env.*
 !.env.example
+
